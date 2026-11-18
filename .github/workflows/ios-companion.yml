@@ -1,0 +1,51 @@
+# Builds the iOS companion on a GitHub-hosted Mac and publishes an UNSIGNED .ipa
+# as a workflow artifact, so it can be sideloaded from Windows without owning a Mac.
+# The .ipa is signed with your own Apple ID at install time by the sideloading tool.
+name: iOS companion (unsigned IPA)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-companion.yml"
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        run: xcodegen
+
+      - name: Build for device (no code signing)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project MeridianCompanion.xcodeproj \
+            -scheme MeridianCompanion \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 60
+
+      - name: Package the .ipa
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/MeridianCompanion.app Payload/
+          zip -qry MeridianCompanion-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeridianCompanion-unsigned-ipa
+          path: ios/MeridianCompanion-unsigned.ipa
+          if-no-files-found: error

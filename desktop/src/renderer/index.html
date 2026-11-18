@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'none'">
+  <title>Meridian</title>
+  <link rel="stylesheet" href="../../node_modules/leaflet/dist/leaflet.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/views.css">
+</head>
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <header class="bar">
+    <div class="brand" aria-label="Meridian">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c-3.200 2.400-4.800 5.400-4.800 9s1.600 6.600 4.800 9"/><circle class="fill" cx="12" cy="3" r="1.600"/></svg>
+      <span>Meridian</span>
+    </div>
+    <nav id="nav" aria-label="Sections">
+      <button data-view="overview" class="active">Overview</button>
+      <button data-view="map">Map</button>
+      <button data-view="profiles">Profiles</button>
+      <button data-view="devices">Devices</button>
+      <button data-view="sharing">Sharing</button>
+      <button data-view="settings">Settings</button>
+      <i class="nav-indicator" aria-hidden="true"></i>
+    </nav>
+    <div class="readouts" id="readouts" role="status" aria-live="polite"></div>
+  </header>
+
+  <main>
+    <section class="view page active" data-view="overview" id="view-overview"></section>
+
+    <section class="view view-map" data-view="map">
+      <div class="map-wrap">
+        <div id="map"></div>
+        <button id="meBtn" class="map-btn" aria-pressed="false"></button>
+        <div class="legend" aria-label="Map legend">
+          <span><i class="key key-preview"></i>Preview</span>
+          <span><i class="key key-device"></i>On device</span>
+          <span><i class="key key-me"></i>You</span>
+          <span><i class="key key-contact"></i>Shared with you</span>
+          <span><i class="key key-zone"></i>Zone</span>
+        </div>
+      </div>
+      <aside class="dock" id="dock">
+        <section>
+          <h2>Find</h2>
+          <form class="row" id="searchForm">
+            <input id="searchInput" class="grow" autocomplete="off" spellcheck="false" aria-label="Search for a place or paste coordinates">
+            <button type="submit" id="searchBtn" class="icon-btn" aria-label="Search"></button>
+          </form>
+          <div class="results" id="searchResults" hidden></div>
+        </section>
+
+        <section>
+          <h2>Simulation</h2>
+          <label>Target <select class="target-select" aria-label="Simulation target"></select></label>
+          <div class="row">
+            <label>Latitude <input id="pinLat" class="mono" inputmode="decimal" placeholder="0.000000"></label>
+            <label>Longitude <input id="pinLon" class="mono" inputmode="decimal" placeholder="0.000000"></label>
+          </div>
+          <div class="row" id="transport"></div>
+          <div id="speedRow" hidden>
+            <label>Speed <output id="speedOut" class="mono"></output>
+              <input id="speedRange" type="range" min="1" max="160" step="1">
+            </label>
+          </div>
+          <div class="status" id="simStatus"></div>
+        </section>
+
+        <section class="grow-section">
+          <div class="seg" id="mapTabs" role="tablist">
+            <button role="tab" data-tab="places" class="active">Places</button>
+            <button role="tab" data-tab="routes">Routes</button>
+            <button role="tab" data-tab="zones">Zones</button>
+          </div>
+
+          <div class="tab active" data-tab="places">
+            <div class="row">
+              <input id="placeName" class="grow" placeholder="Name the pin to save it" maxlength="60">
+              <button id="placeSave">Save</button>
+            </div>
+            <div class="rows" id="placeList"></div>
+          </div>
+
+          <div class="tab" data-tab="routes">
+            <p class="hint" id="routeHint"></p>
+            <div class="row">
+              <button id="routeDraw">Draw</button>
+              <button class="quiet" id="routeUndo" disabled>Undo point</button>
+            </div>
+            <input id="routeName" placeholder="Route name" maxlength="60">
+            <div class="row">
+              <label>Speed (km/h) <input id="routeSpeed" class="mono" type="number" min="0.5" max="1000" step="0.5" value="5"></label>
+              <label class="check"><input id="routeLoop" type="checkbox"><i></i>Back and forth</label>
+            </div>
+            <button id="routeSave" disabled>Save route</button>
+            <div class="rows" id="routeList"></div>
+          </div>
+
+          <div class="tab" data-tab="zones">
+            <p class="hint">A zone is a circle around the pin. Sharing alerts are built from zones.</p>
+            <div class="row">
+              <input id="zoneName" class="grow" placeholder="Zone name" maxlength="60">
+              <select id="zoneKind" aria-label="Zone type">
+                <option value="home">Home</option><option value="school">School</option>
+                <option value="work">Work</option><option value="custom" selected>Custom</option>
+              </select>
+            </div>
+            <div class="row">
+              <label>Radius (m) <input id="zoneRadius" class="mono" type="number" min="25" max="100000" step="25" value="150"></label>
+              <button id="zoneSave">Add at pin</button>
+            </div>
+            <div class="rows" id="zoneList"></div>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <section class="view page" data-view="profiles" id="view-profiles"></section>
+    <section class="view page" data-view="devices" id="view-devices"></section>
+    <section class="view page" data-view="sharing" id="view-sharing"></section>
+    <section class="view page" data-view="settings" id="view-settings"></section>
+  </main>
+
+  <dialog id="pairDialog" aria-labelledby="pairTitle">
+    <h3 id="pairTitle">Pair a companion device</h3>
+    <p class="hint">The person sharing their location scans this with their iPhone camera. It works once and expires in five minutes.</p>
+    <img id="pairQr" alt="Pairing QR code" width="240" height="240">
+    <input id="pairUri" class="mono" readonly aria-label="Pairing link">
+    <p class="hint" id="pairMeta"></p>
+    <div class="row end"><button id="pairClose">Done</button></div>
+  </dialog>
+
+  <dialog id="askDialog" aria-labelledby="askTitle">
+    <h3 id="askTitle"></h3>
+    <p id="askBody"></p>
+    <div class="row end">
+      <button class="quiet" id="askCancel">Cancel</button>
+      <button id="askOk"></button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="../../node_modules/leaflet/dist/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

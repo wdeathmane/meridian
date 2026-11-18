@@ -1,0 +1,30 @@
+# XcodeGen spec: `brew install xcodegen && xcodegen` in this folder creates MeridianCompanion.xcodeproj.
+name: MeridianCompanion
+options:
+  bundleIdPrefix: app.meridian
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  MeridianCompanion:
+    type: application
+    platform: iOS
+    sources: [MeridianCompanion]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.meridian.companion
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: MeridianCompanion/Info.plist
+      properties:
+        CFBundleDisplayName: Meridian
+        UILaunchScreen: {}
+        UIBackgroundModes: [location]
+        NSLocationWhenInUseUsageDescription: Meridian sends your location only to the desktop you paired, and only while "Share my location" is on.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Allowing "Always" lets Meridian keep sharing with your paired desktop while the app is in the background. You can switch sharing off at any time.
+        NSLocalNetworkUsageDescription: Meridian connects to your paired desktop on the local network.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        CFBundleURLTypes:
+          - CFBundleURLName: app.meridian.companion.pair
+            CFBundleURLSchemes: [meridian]

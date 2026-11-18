@@ -1,0 +1,8 @@
+node_modules/
+bridge/.venv/
+__pycache__/
+desktop/tools/.companion-sim-*.json
+ios/*.xcodeproj
+ios/MeridianCompanion/Info.plist
+smoke-output/
+*.log

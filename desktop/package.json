@@ -1,0 +1,22 @@
+{
+  "name": "meridian-desktop",
+  "productName": "Meridian",
+  "version": "0.2.0",
+  "description": "Location profiles, authorized device location simulation, and consent-based geofencing.",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
+    "start": "electron .",
+    "smoke": "electron tools/smoke.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^45.3.4"
+  }
+}

@@ -1,0 +1,56 @@
+/* Design tokens. Everything visual derives from these; components never hard-code colours or sizes. */
+:root {
+  /* Space: near-black with a midnight-blue undertone */
+  --void: #04050a;
+  --deep: #070910;
+  --surface: rgba(10, 12, 20, 0.78);
+  --surface-solid: #0a0c14;
+  --raise: rgba(255, 255, 255, 0.035);
+  --raise-hover: rgba(255, 255, 255, 0.065);
+  --line: rgba(150, 168, 215, 0.13);
+  --line-strong: rgba(150, 168, 215, 0.26);
+
+  /* Ink */
+  --ice: #e9edf6;
+  --text: #c9cfdd;
+  --muted: #7d859b;
+  --faint: #545b70;
+
+  /* Signals: one meaning each, used nowhere else */
+  --violet: #a79df0;   /* preview / selection */
+  --gold: #d8b56d;     /* a real device is affected */
+  --teal: #7ccfc0;     /* shared by a contact / healthy */
+  --blue: #86a6d8;     /* informational */
+  --red: #e08a93;      /* failure / destructive */
+
+  --violet-dim: rgba(167, 157, 240, 0.14);
+  --gold-dim: rgba(216, 181, 109, 0.13);
+  --teal-dim: rgba(124, 207, 192, 0.12);
+  --red-dim: rgba(224, 138, 147, 0.12);
+
+  /* Type */
+  --sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI", -apple-system, "SF Pro Display", system-ui, sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", "SF Mono", Consolas, monospace;
+  --fs: 13px;
+  --fs-small: 12px;
+  --fs-label: 10.5px;
+
+  /* Geometry: 4px grid, small radii */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --r: 4px;
+  --bar-h: 44px;
+  --control-h: 30px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 120ms;
+  --med: 220ms;
+
+  color-scheme: dark;
+}
+
+.reduce-motion, .reduce-motion * { animation-duration: 0s !important; transition-duration: 0s !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+}
