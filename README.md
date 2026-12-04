@@ -7,6 +7,12 @@ Location profiles, authorised device location simulation, and consent-based loca
 - `ios/` — SwiftUI companion app for people who choose to share their location with you
 - `docs/FEASIBILITY.md` — what is and is not possible on Apple platforms, and the architecture
 
+![Meridian map view, simulating a route along the Thames](docs/screenshots/map.png)
+
+| Overview | Devices |
+|---|---|
+| ![Overview](docs/screenshots/overview.png) | ![Devices](docs/screenshots/devices.png) |
+
 ## What works today
 
 | Area | State |
@@ -126,3 +132,7 @@ npx electron tools/smoke.js ./smoke-output
 ## Data
 
 Everything is stored in one encrypted file in the app's user-data folder (`%APPDATA%\Meridian\meridian.dat` on Windows). Nothing is uploaded. Map tiles are fetched from OpenStreetMap, which therefore sees which map areas you view; place search sends the text you search for to OpenStreetMap Nominatim and can be turned off in Settings. An optional diagnostic log (off by default) holds technical events only, never locations or names.
+
+## License
+
+[MIT](LICENSE). The device bridge depends on pymobiledevice3 (GPL-3.0) and runs as a separate process.
